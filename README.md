@@ -16,7 +16,7 @@ This will automatically clone the repository, build the shared library (`liby-qr
 
 ```ymm
 import QRgen
-from QRgen import *
+import * from QRgen
 
 define function main(): {
     qr = GenerateQRcode("https://github.com/phdgamer0/y---lang", ECC_LEVEL_MEDIUM)
