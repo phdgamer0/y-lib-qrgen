@@ -1,0 +1,32 @@
+{"module": "QRgen", "doc": "QR Code generation. A code is a square of dark and light modules; error correction level and version (size) can be chosen.",
+  "functions": [
+    {"name": "IsNumeric", "params": [{"name": "text", "type": "str", "optional": false}], "returns": "bool", "doc": "True when the text has only the digits 0 to 9.", "sig": "@QRgen.IsNumeric(str) -> bool"},
+    {"name": "IsAlphanumeric", "params": [{"name": "text", "type": "str", "optional": false}], "returns": "bool", "doc": "True when the text has only 0-9, A-Z (upper case), space and $ % * + - . / :", "sig": "@QRgen.IsAlphanumeric(str) -> bool"},
+    {"name": "SegmentNumeric", "params": [{"name": "digits", "type": "str", "optional": false}], "returns": "Segment", "doc": "A segment of decimal digits (3.3 bits per digit).", "sig": "@QRgen.SegmentNumeric(str) -> Segment"},
+    {"name": "SegmentAlphanumeric", "params": [{"name": "text", "type": "str", "optional": false}], "returns": "Segment", "doc": "A segment of alphanumeric text (5.5 bits per character); see IsAlphanumeric.", "sig": "@QRgen.SegmentAlphanumeric(str) -> Segment"},
+    {"name": "SegmentBytes", "params": [{"name": "data", "type": "list[int]", "optional": false}], "returns": "Segment", "doc": "A segment of bytes (ints from 0 to 255).", "sig": "@QRgen.SegmentBytes(list[int]) -> Segment"},
+    {"name": "SegmentEci", "params": [{"name": "value", "type": "int", "optional": false}], "returns": "Segment", "doc": "An Extended Channel Interpretation marker (0 to 999999), for example 26 for UTF-8.", "sig": "@QRgen.SegmentEci(int) -> Segment"},
+    {"name": "Segments", "params": [{"name": "text", "type": "str", "optional": false}], "returns": "list[Segment]", "doc": "The text as a list of segments in the most compact single mode (numeric, alphanumeric, or UTF-8 bytes).", "sig": "@QRgen.Segments(str) -> list[Segment]"},
+    {"name": "GenerateQRcode", "params": [{"name": "text", "type": "str", "optional": false}, {"name": "ecc", "type": "int", "optional": true}], "returns": "QRcode", "doc": "A QR Code of a text, in the smallest version that fits. The level may be raised when it costs no extra size.", "sig": "@QRgen.GenerateQRcode(str, int?) -> QRcode"},
+    {"name": "EncodeBinary", "params": [{"name": "data", "type": "list[int]", "optional": false}, {"name": "ecc", "type": "int", "optional": true}], "returns": "QRcode", "doc": "A QR Code of bytes (ints from 0 to 255).", "sig": "@QRgen.EncodeBinary(list[int], int?) -> QRcode"},
+    {"name": "EncodeSegments", "params": [{"name": "segments", "type": "list[Segment]", "optional": false}, {"name": "ecc", "type": "int", "optional": true}, {"name": "minVersion", "type": "int", "optional": true}, {"name": "maxVersion", "type": "int", "optional": true}, {"name": "mask", "type": "int", "optional": true}, {"name": "boostEcc", "type": "bool", "optional": true}], "returns": "QRcode", "doc": "A QR Code of segments, with full control: version range (1 to 40), mask (0 to 7, or -1 to pick the best), and whether the level may be raised for free (default true).", "sig": "@QRgen.EncodeSegments(list[Segment], int?, int?, int?, int?, bool?) -> QRcode"}],
+  "values": [
+    {"name": "ECC_LEVEL_LOW", "type": "int", "doc": "Error correction: about 7% of the code may be damaged."},
+    {"name": "ECC_LEVEL_MEDIUM", "type": "int", "doc": "Error correction: about 15%. The default."},
+    {"name": "ECC_LEVEL_QUARTILE", "type": "int", "doc": "Error correction: about 25%."},
+    {"name": "ECC_LEVEL_HIGH", "type": "int", "doc": "Error correction: about 30%."},
+    {"name": "MIN_VERSION", "type": "int", "doc": "Smallest version: 21 x 21 modules."},
+    {"name": "MAX_VERSION", "type": "int", "doc": "Largest version: 177 x 177 modules."}],
+  "classes": [
+    {"name": "QRcode", "doc": "A generated QR Code. Fields: Version (1 to 40), Size (modules per side), CorrectionLevel, Mask (0 to 7), BoolArray (tuple of columns: BoolArray[x][y] is true for a dark module).", "resource": true, "constructor": null, "methods": [
+      {"name": "close", "params": [], "returns": "None", "doc": "Release the resource now. Safe to call twice.", "sig": "@QRgen.QRcode.close() -> None"},
+      {"name": "closed", "params": [], "returns": "bool", "doc": "True once the resource was released.", "sig": "@QRgen.QRcode.closed() -> bool"},
+      {"name": "module", "params": [{"name": "x", "type": "int", "optional": false}, {"name": "y", "type": "int", "optional": false}], "returns": "bool", "doc": "True when the module at column x, row y is dark. Outside the code the answer is false.", "sig": "@QRgen.QRcode.module(int, int) -> bool"},
+      {"name": "toText", "params": [{"name": "border", "type": "int", "optional": true}, {"name": "dark", "type": "str", "optional": true}, {"name": "light", "type": "str", "optional": true}], "returns": "str", "doc": "The code as lines of text, one string per module (default \"##\" and two spaces), with a light border (default 2 modules).", "sig": "@QRgen.QRcode.toText(int?, str?, str?) -> str"},
+      {"name": "toSvg", "params": [{"name": "border", "type": "int", "optional": true}], "returns": "str", "doc": "The code as an SVG document, one unit per module, with a light border (default 4 modules).", "sig": "@QRgen.QRcode.toSvg(int?) -> str"}]},
+    {"name": "Segment", "doc": "A piece of data in one encoding mode. Made by SegmentNumeric, SegmentAlphanumeric, SegmentBytes, SegmentEci or Segments.", "resource": true, "constructor": null, "methods": [
+      {"name": "close", "params": [], "returns": "None", "doc": "Release the resource now. Safe to call twice.", "sig": "@QRgen.Segment.close() -> None"},
+      {"name": "closed", "params": [], "returns": "bool", "doc": "True once the resource was released.", "sig": "@QRgen.Segment.closed() -> bool"},
+      {"name": "mode", "params": [], "returns": "str", "doc": "\"numeric\", \"alphanumeric\", \"byte\", \"kanji\" or \"eci\".", "sig": "@QRgen.Segment.mode() -> str"},
+      {"name": "numChars", "params": [], "returns": "int", "doc": "Number of characters (bytes in byte mode).", "sig": "@QRgen.Segment.numChars() -> int"},
+      {"name": "numBits", "params": [], "returns": "int", "doc": "Number of data bits.", "sig": "@QRgen.Segment.numBits() -> int"}]}]}

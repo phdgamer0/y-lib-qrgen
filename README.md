@@ -16,19 +16,36 @@ This will automatically clone the repository, build the shared library (`liby-qr
 
 ```ymm
 import QRgen
-import * from QRgen
 
 define function main(): {
-    qr = GenerateQRcode("https://github.com/phdgamer0/y---lang", ECC_LEVEL_MEDIUM)
-    print("QR Code size: " + string(qr.Size))
+    let q = QRgen.GenerateQRcode("https://example.org", QRgen.ECC_LEVEL_MEDIUM)
+    println(q.Version, q.Size)
+    println(q.toText())                 ~ the code as text, for a terminal
+    let svg = q.toSvg()                 ~ the code as an SVG document
+    println(q.module(0, 0))             ~ one module: true is dark
+
+    ~ full control: segments, version range, mask, no automatic level boost
+    let segs = [QRgen.SegmentNumeric("0123456789"), QRgen.SegmentAlphanumeric("AB:1")]
+    let fixed = QRgen.EncodeSegments(segs, QRgen.ECC_LEVEL_LOW, 5, 10, 3, false)
+    println(fixed.Version, fixed.Mask)
 }
 ```
+
+Read the constants through the module (`QRgen.ECC_LEVEL_HIGH`): after `import * from QRgen` the bare name works
+when the source is run, but `ymm -c` does not know it yet.
+
+## Building and testing
+
+The library is written on [`y-lib-kit`](../y-lib-kit) (`ymmlib.hpp`). With `y---lang` and `y-lib-kit` next to this
+folder: `bash ../y-lib-kit/libtest.sh . ../y---lang` builds it, runs `tests/` on the VM, from `.ymc` and as a
+native executable, and rewrites `docs/` from the library's own declarations.
 
 ## Documentation
 
 Full documentation, including manual pages and reference texts, are available in the [`docs/`](docs/) directory:
-- `qrgen.man`: UNIX troff man page
-- `qrgen.txt`: Plaintext documentation reference
+- `qrgen.txt`: plain text reference
+- `qrgen.man`: man page
+- `qrgen.json`: the same content for tools (language server, strict checker)
 
 You can view the documentation using:
 ```bash

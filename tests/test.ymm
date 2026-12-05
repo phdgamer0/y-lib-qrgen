@@ -1,0 +1,41 @@
+import QRgen
+import * from QRgen
+
+define function errors(): {
+    try: { GenerateQRcode("x", 9) } catch Error as e do: { println(e.message) }
+    try: { SegmentNumeric("12a") } catch Error as e do: { println(e.message) }
+    try: { EncodeSegments(Segments("this text is far too long for version one at high level"), QRgen.ECC_LEVEL_HIGH, 1, 1) } catch Error as e do: { println(e.message) }
+    try: { EncodeSegments([1, 2]) } catch Error as e do: { println(e.message) }
+    try: { EncodeBinary([1, 256]) } catch Error as e do: { println(e.message) }
+    try: { EncodeSegments(Segments("a"), QRgen.ECC_LEVEL_LOW, 1, 40, 9) } catch Error as e do: { println(e.message) }
+}
+
+define function main(): {
+    ~ "HELLO WORLD" at level Q is the textbook version 1 example
+    let q = GenerateQRcode("HELLO WORLD", QRgen.ECC_LEVEL_QUARTILE)
+    println(q.Version, q.Size, q.CorrectionLevel, q.Mask >= 0 and q.Mask <= 7, length(q.BoolArray), length(q.BoolArray[0]))
+    ~ finder pattern in the top left corner: dark ring, light ring, dark 3 x 3 centre
+    println(q.module(0, 0), q.module(6, 0), q.module(1, 1), q.module(5, 5), q.module(3, 3), q.module(7, 7), q.module(-1, 0), q.module(99, 99))
+    println(q.BoolArray[0][0] === q.module(0, 0), q.BoolArray[8][6] === q.module(8, 6), q.BoolArray[20][20] === q.module(20, 20))
+    println(q.toText(0, "#", "."))
+    let svg = q.toSvg()
+    println(svg.startswith("<?xml"), svg.contains("viewBox=\"0 0 29 29\""), q.toSvg(0).contains("viewBox=\"0 0 21 21\""))
+
+    println(IsNumeric("0123"), IsNumeric("12a"), IsAlphanumeric("HELLO WORLD"), IsAlphanumeric("hello"))
+    let n = SegmentNumeric("0123456789")
+    let al = SegmentAlphanumeric("AB:1")
+    let by = SegmentBytes([0, 255, 16])
+    let eci = SegmentEci(26)
+    println(n.mode(), n.numChars(), n.numBits(), al.mode(), al.numChars(), al.numBits(), by.mode(), by.numChars(), by.numBits(), eci.mode())
+    let auto = Segments("hello")
+    println(length(auto), auto[0].mode(), length(Segments("")), Segments("123")[0].mode())
+
+    println(GenerateQRcode("0123456789").Version, GenerateQRcode("0123456789").CorrectionLevel)
+    let fixed = EncodeSegments([n, al], QRgen.ECC_LEVEL_LOW, 5, 10, 3, false)
+    println(fixed.Version, fixed.Size, fixed.Mask, fixed.CorrectionLevel)
+    println(EncodeBinary([104, 105], QRgen.ECC_LEVEL_HIGH).Size, QRgen.MIN_VERSION, QRgen.MAX_VERSION)
+    q.close()
+    try: { q.module(0, 0) } catch Error as e do: { println(e.message) }
+    println(q.Size)
+    errors()
+}

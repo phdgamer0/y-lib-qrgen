@@ -1,0 +1,40 @@
+1 21 2 true 21 21
+true true false false true false false false
+true true true
+#######.##....#######
+#.....#.#..#..#.....#
+#.###.#.#..##.#.###.#
+#.###.#.#.....#.###.#
+#.###.#.#.#...#.###.#
+#.....#...#...#.....#
+#######.#.#.#.#######
+........#............
+.##.#.##....#.#.#####
+.#......####....#...#
+..##.###.##...#.##...
+.##.##.#..##.#.#.###.
+#...#.#.#.###.###.#.#
+........##.#..#...#.#
+#######.#.#....#.##..
+#.....#..#.##.##.#...
+#.###.#.#.#...#######
+#.###.#..#.#.#.#...#.
+#.###.#.#..#.###.#..#
+#.....#.#.####...#.##
+#######....#.###....#
+
+true true true
+true false true false
+numeric 10 34 alphanumeric 4 22 byte 3 24 eci
+1 byte 0 numeric
+1 3
+5 37 3 0
+21 1 40
+QRcode is closed
+21
+QRgen.GenerateQRcode: ecc must be ECC_LEVEL_LOW, _MEDIUM, _QUARTILE or _HIGH (0 to 3), got 9
+QRgen.SegmentNumeric: String contains non-numeric characters
+QRgen.EncodeSegments: Data length = 452 bits, Max capacity = 72 bits
+QRgen.EncodeSegments: argument 1 'segments' must be list[Segment], got list
+QRgen.EncodeBinary: every element must be an int from 0 to 255
+QRgen.EncodeSegments: Invalid value
