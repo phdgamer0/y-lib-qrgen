@@ -1,41 +1,98 @@
 import QRgen
-import * from QRgen
 
 define function errors(): {
-    try: { GenerateQRcode("x", 9) } catch Error as e do: { println(e.message) }
-    try: { SegmentNumeric("12a") } catch Error as e do: { println(e.message) }
-    try: { EncodeSegments(Segments("this text is far too long for version one at high level"), QRgen.ECC_LEVEL_HIGH, 1, 1) } catch Error as e do: { println(e.message) }
-    try: { EncodeSegments([1, 2]) } catch Error as e do: { println(e.message) }
-    try: { EncodeBinary([1, 256]) } catch Error as e do: { println(e.message) }
-    try: { EncodeSegments(Segments("a"), QRgen.ECC_LEVEL_LOW, 1, 40, 9) } catch Error as e do: { println(e.message) }
+    let E = QRgen.Ecc
+    let Q = QRgen.QrCode
+    let S = QRgen.QrSegment
+    try: { Q.encode_text("x", 9) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_text("x", "low") } catch Error as e do: { println(e.message) }
+    try: { Q.encode_text(5) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_text("a\0b") } catch Error as e do: { println(e.message) }
+    try: { Q.encode_text("x" * 8000) } catch Error as e do: { println(e.message) }
+    try: { S.make_numeric("12a") } catch Error as e do: { println(e.message) }
+    try: { S.make_alphanumeric("hello") } catch Error as e do: { println(e.message) }
+    try: { S.make_eci(-1) } catch Error as e do: { println(e.message) }
+    try: { S.make_eci(1000000) } catch Error as e do: { println(e.message) }
+    try: { S.make_bytes([1, 256]) } catch Error as e do: { println(e.message) }
+    try: { S.make_segments("a\0b") } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments(S.make_segments("this text is far too long for version one at high level"), E.HIGH, 1, 1) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments([1, 2]) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments(S.make_segments("a"), E.LOW, 1, 40, 9) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments(S.make_segments("a"), E.LOW, 5, 2) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments(S.make_segments("a"), E.LOW, 0, 40) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_segments(S.make_segments("a"), E.LOW, 1, 41) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_binary([1, 256]) } catch Error as e do: { println(e.message) }
+    try: { Q.encode_binary("text") } catch Error as e do: { println(e.message) }
+    try: { Q(1, E.LOW, [1, 2, 3], 0) } catch Error as e do: { println(e.message) }
+    try: { Q(41, E.LOW, [1], 0) } catch Error as e do: { println(e.message) }
+    try: { Q(1, E.LOW, [0] * 19, 8) } catch Error as e do: { println(e.message) }
+    try: { Q(1, 7, [0] * 19, 0) } catch Error as e do: { println(e.message) }
+    try: { S(QRgen.SegmentMode.BYTE, -1, []) } catch Error as e do: { println(e.message) }
+    try: { S(QRgen.SegmentMode.BYTE, 1, [2]) } catch Error as e do: { println(e.message) }
+    try: { S(9, 1, [1]) } catch Error as e do: { println(e.message) }
+    try: { S.total_bits([], 0) } catch Error as e do: { println(e.message) }
+    try: { S.make_numeric("1").char_count_bits(99) } catch Error as e do: { println(e.message) }
+    let q = Q.encode_text("x")
+    try: { q.to_text(-1) } catch Error as e do: { println(e.message) }
+    try: { q.to_svg_string(-1) } catch Error as e do: { println(e.message) }
+    try: { q.to_svg_string(1, "\"><script>") } catch Error as e do: { println(e.message) }
+    try: { q.get_module("a", 0) } catch Error as e do: { println(e.message) }
+    try: { q.get_module(0) } catch Error as e do: { println(e.message) }
+    q.close()
+    try: { q.get_module(0, 0) } catch Error as e do: { println(e.message) }
+    let seg = S.make_bytes([1])
+    seg.close()
+    try: { Q.encode_segments([seg]) } catch Error as e do: { println(e.message) }
 }
 
 define function main(): {
-    ~ "HELLO WORLD" at level Q is the textbook version 1 example
-    let q = GenerateQRcode("HELLO WORLD", QRgen.ECC_LEVEL_QUARTILE)
-    println(q.Version, q.Size, q.CorrectionLevel, q.Mask >= 0 and q.Mask <= 7, length(q.BoolArray), length(q.BoolArray[0]))
+    let E = QRgen.Ecc
+    let Q = QRgen.QrCode
+    let S = QRgen.QrSegment
+    let M = QRgen.SegmentMode
+    ~ "HELLO WORLD" at level Q is the textbook version 1 example; the picture below is the same as `qrencode -l Q` makes
+    let q = Q.encode_text("HELLO WORLD", E.QUARTILE)
+    println(q.version, q.size, q.ecc === E.QUARTILE, q.mask >= 0 and q.mask <= 7, length(q.to_matrix()), length(q.to_matrix()[0]))
     ~ finder pattern in the top left corner: dark ring, light ring, dark 3 x 3 centre
-    println(q.module(0, 0), q.module(6, 0), q.module(1, 1), q.module(5, 5), q.module(3, 3), q.module(7, 7), q.module(-1, 0), q.module(99, 99))
-    println(q.BoolArray[0][0] === q.module(0, 0), q.BoolArray[8][6] === q.module(8, 6), q.BoolArray[20][20] === q.module(20, 20))
-    println(q.toText(0, "#", "."))
-    let svg = q.toSvg()
-    println(svg.startswith("<?xml"), svg.contains("viewBox=\"0 0 29 29\""), q.toSvg(0).contains("viewBox=\"0 0 21 21\""))
+    println(q.get_module(0, 0), q.get_module(6, 0), q.get_module(1, 1), q.get_module(5, 5), q.get_module(3, 3), q.get_module(7, 7), q.get_module(-1, 0), q.get_module(99, 99))
+    println(q.to_matrix()[0][0] === q.get_module(0, 0), q.to_matrix()[6][8] === q.get_module(8, 6), q.to_matrix()[20][20] === q.get_module(20, 20))
+    println(q.to_text(0, "#", "."))
+    let svg = q.to_svg_string()
+    println(svg.startswith("<?xml"), svg.contains("viewBox=\"0 0 29 29\""), q.to_svg_string(0).contains("viewBox=\"0 0 21 21\""), svg.contains("fill=\"#FFFFFF\""))
+    println(q.to_svg_string(1, "red", "rgb(1,2,3)").contains("fill=\"red\""), q.to_svg_string(1, "red", "rgb(1,2,3)").contains("fill=\"rgb(1,2,3)\""))
 
-    println(IsNumeric("0123"), IsNumeric("12a"), IsAlphanumeric("HELLO WORLD"), IsAlphanumeric("hello"))
-    let n = SegmentNumeric("0123456789")
-    let al = SegmentAlphanumeric("AB:1")
-    let by = SegmentBytes([0, 255, 16])
-    let eci = SegmentEci(26)
-    println(n.mode(), n.numChars(), n.numBits(), al.mode(), al.numChars(), al.numBits(), by.mode(), by.numChars(), by.numBits(), eci.mode())
-    let auto = Segments("hello")
-    println(length(auto), auto[0].mode(), length(Segments("")), Segments("123")[0].mode())
+    println(S.is_numeric("0123"), S.is_numeric("12a"), S.is_alphanumeric("HELLO WORLD"), S.is_alphanumeric("hello"), S.is_numeric(""))
+    let n = S.make_numeric("0123456789")
+    let al = S.make_alphanumeric("AB:1")
+    let by = S.make_bytes([0, 255, 16])
+    let eci = S.make_eci(26)
+    println(n.mode() === M.NUMERIC, n.num_chars(), n.num_bits(), al.mode() === M.ALPHANUMERIC, al.num_chars(), al.num_bits(), by.mode() === M.BYTE, by.num_chars(), by.num_bits(), eci.mode() === M.ECI)
+    println(n.mode_bits(), al.mode_bits(), by.mode_bits(), eci.mode_bits(), n.char_count_bits(1), n.char_count_bits(10), n.char_count_bits(27), by.char_count_bits(1))
+    println(S.total_bits([n, al], 1), S.total_bits([n], 40), S.total_bits([S.make_bytes([0] * 300)], 1))
+    println(by.data_bits(), n.data_bits()[0:10])
+    let auto = S.make_segments("hello")
+    println(length(auto), auto[0].mode() === M.BYTE, length(S.make_segments("")), S.make_segments("123")[0].mode() === M.NUMERIC, S.make_segments("ABC")[0].mode() === M.ALPHANUMERIC)
 
-    println(GenerateQRcode("0123456789").Version, GenerateQRcode("0123456789").CorrectionLevel)
-    let fixed = EncodeSegments([n, al], QRgen.ECC_LEVEL_LOW, 5, 10, 3, false)
-    println(fixed.Version, fixed.Size, fixed.Mask, fixed.CorrectionLevel)
-    println(EncodeBinary([104, 105], QRgen.ECC_LEVEL_HIGH).Size, QRgen.MIN_VERSION, QRgen.MAX_VERSION)
+    ~ raw bits: a segment made from the bits of another is the same
+    let copy = S(by.mode(), by.num_chars(), by.data_bits())
+    println(copy.mode() === by.mode(), copy.num_chars(), copy.data_bits() === by.data_bits())
+    let kanji = S(M.KANJI, 1, [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1])
+    println(kanji.mode() === M.KANJI, kanji.num_bits())
+
+    println(Q.encode_text("0123456789").version, Q.encode_text("0123456789").ecc === E.HIGH, Q.encode_text("x", E.LOW).ecc === E.HIGH)
+    let fixed = Q.encode_segments([n, al], E.LOW, 5, 10, 3, false)
+    println(fixed.version, fixed.size, fixed.mask, fixed.ecc === E.LOW)
+    println(Q.encode_binary([104, 105], E.HIGH).size, Q.MIN_VERSION, Q.MAX_VERSION, Q.encode_binary([104, 105]).ecc === E.HIGH)
+    println(Q.encode_text("x" * 2900, E.LOW).version, Q.encode_text("x" * 1273, E.HIGH).version)
+    println(Q.encode_text("café").version, Q.encode_text("café", E.LOW).size)
+
+    ~ the raw door: data codewords of "HELLO WORLD" at level Q (the textbook list) give the same code as encode_text
+    let words = [32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236]
+    let raw = Q(1, E.QUARTILE, words, -1)
+    println(raw.version, raw.mask === q.mask, raw.to_text() === q.to_text(), raw.size, raw.ecc === E.QUARTILE)
+    println(Q(1, E.QUARTILE, words, 0).mask, Q(1, E.QUARTILE, words, 7).to_text() === raw.to_text())
+
     q.close()
-    try: { q.module(0, 0) } catch Error as e do: { println(e.message) }
-    println(q.Size)
+    println(q.closed(), q.size)
     errors()
 }

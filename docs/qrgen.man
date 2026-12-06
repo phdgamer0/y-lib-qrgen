@@ -1,117 +1,137 @@
 .TH QRGEN 3 "" "y--" "y-- library"
 .SH NAME
-QRgen \- QR Code generation. A code is a square of dark and light modules; error correction level and version (size) can be chosen.
+QRgen \- QR Code generation. A code is a square of dark and light modules; the error correction level and the version (size) can be chosen.
 .SH SYNOPSIS
 import QRgen
-.SH FUNCTION
-.B QRgen.IsNumeric(text: str) \-> bool
+.SH ENUM
+.B QRgen.Ecc
 .PP
-True when the text has only the digits 0 to 9.
-.SH FUNCTION
-.B QRgen.IsAlphanumeric(text: str) \-> bool
+Error correction level of a QR Code: how much of the code may be damaged and still be read. Members: LOW = 0, MEDIUM = 1, QUARTILE = 2, HIGH = 3
+.SH ENUM
+.B QRgen.SegmentMode
 .PP
-True when the text has only 0\-9, A\-Z (upper case), space and $ % * + \- . / :
-.SH FUNCTION
-.B QRgen.SegmentNumeric(digits: str) \-> Segment
+How a QrSegment encodes its characters: NUMERIC (digits), ALPHANUMERIC (0\-9 A\-Z space $ % * + \- . / :), BYTE (8 bits each), KANJI, or ECI (a marker that names the character set). Members: NUMERIC = 1, ALPHANUMERIC = 2, BYTE = 3, KANJI = 4, ECI = 5
+.SH CLASS
+.B QRgen.QrSegment
+.PP
+A piece of data in one encoding mode. Made by QrSegment.make_numeric, make_alphanumeric, make_bytes, make_eci, make_segments, or by QrSegment(mode, num_chars, data_bits) from bits you made yourself. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B QRgen.QrSegment(mode: SegmentMode, num_chars: int, data_bits: list[int]) \-> QrSegment
+.PP
+A segment from raw bits: data_bits is a list of 0 and 1. num_chars is the number of characters the bits stand for (bytes in BYTE mode).
+.SH STATIC
+.B QrSegment.make_numeric(digits: str) \-> QrSegment
 .PP
 A segment of decimal digits (3.3 bits per digit).
-.SH FUNCTION
-.B QRgen.SegmentAlphanumeric(text: str) \-> Segment
+.SH STATIC
+.B QrSegment.make_alphanumeric(text: str) \-> QrSegment
 .PP
-A segment of alphanumeric text (5.5 bits per character); see IsAlphanumeric.
-.SH FUNCTION
-.B QRgen.SegmentBytes(data: list[int]) \-> Segment
+A segment of alphanumeric text (5.5 bits per character); see is_alphanumeric.
+.SH STATIC
+.B QrSegment.make_bytes(data: list[int]) \-> QrSegment
 .PP
 A segment of bytes (ints from 0 to 255).
-.SH FUNCTION
-.B QRgen.SegmentEci(value: int) \-> Segment
+.SH STATIC
+.B QrSegment.make_eci(value: int) \-> QrSegment
 .PP
 An Extended Channel Interpretation marker (0 to 999999), for example 26 for UTF\-8.
-.SH FUNCTION
-.B QRgen.Segments(text: str) \-> list[Segment]
+.SH STATIC
+.B QrSegment.make_segments(text: str) \-> list[QrSegment]
 .PP
-The text as a list of segments in the most compact single mode (numeric, alphanumeric, or UTF\-8 bytes).
-.SH FUNCTION
-.B QRgen.GenerateQRcode(text: str, ecc?: int) \-> QRcode
+The text as a list of segments in the most compact single mode (numeric, alphanumeric, or UTF\-8 bytes). Empty text gives an empty list.
+.SH STATIC
+.B QrSegment.is_numeric(text: str) \-> bool
 .PP
-A QR Code of a text, in the smallest version that fits. The level may be raised when it costs no extra size.
-.SH FUNCTION
-.B QRgen.EncodeBinary(data: list[int], ecc?: int) \-> QRcode
+True when the text has only the digits 0 to 9.
+.SH STATIC
+.B QrSegment.is_alphanumeric(text: str) \-> bool
 .PP
-A QR Code of bytes (ints from 0 to 255).
-.SH FUNCTION
-.B QRgen.EncodeSegments(segments: list[Segment], ecc?: int, minVersion?: int, maxVersion?: int, mask?: int, boostEcc?: bool) \-> QRcode
+True when the text has only 0\-9, A\-Z (upper case), space and $ % * + \- . / :
+.SH STATIC
+.B QrSegment.total_bits(segments: list[QrSegment], version: int) \-> int
 .PP
-A QR Code of segments, with full control: version range (1 to 40), mask (0 to 7, or \-1 to pick the best), and whether the level may be raised for free (default true).
-.SH VALUE
-.B QRgen.ECC_LEVEL_LOW: int
-.PP
-Error correction: about 7% of the code may be damaged.
-.SH VALUE
-.B QRgen.ECC_LEVEL_MEDIUM: int
-.PP
-Error correction: about 15%. The default.
-.SH VALUE
-.B QRgen.ECC_LEVEL_QUARTILE: int
-.PP
-Error correction: about 25%.
-.SH VALUE
-.B QRgen.ECC_LEVEL_HIGH: int
-.PP
-Error correction: about 30%.
-.SH VALUE
-.B QRgen.MIN_VERSION: int
-.PP
-Smallest version: 21 x 21 modules.
-.SH VALUE
-.B QRgen.MAX_VERSION: int
-.PP
-Largest version: 177 x 177 modules.
-.SH CLASS
-.B QRgen.QRcode
-.PP
-A generated QR Code. Fields: Version (1 to 40), Size (modules per side), CorrectionLevel, Mask (0 to 7), BoolArray (tuple of columns: BoolArray[x][y] is true for a dark module). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+The number of bits the segments take in a code of the version (1 to 40), headers included; \-1 when they do not fit (a character count too big for the version).
 .SH METHOD
-.B QRcode.close() \-> None
+.B QrSegment.close() \-> None
 .PP
 Release the resource now. Safe to call twice.
 .SH METHOD
-.B QRcode.closed() \-> bool
+.B QrSegment.closed() \-> bool
 .PP
 True once the resource was released.
 .SH METHOD
-.B QRcode.module(x: int, y: int) \-> bool
+.B QrSegment.mode() \-> SegmentMode
 .PP
-True when the module at column x, row y is dark. Outside the code the answer is false.
+The encoding mode, a member of SegmentMode.
 .SH METHOD
-.B QRcode.toText(border?: int, dark?: str, light?: str) \-> str
+.B QrSegment.mode_bits() \-> int
 .PP
-The code as lines of text, one string per module (default "##" and two spaces), with a light border (default 2 modules).
+The 4\-bit indicator that starts the segment in the code.
 .SH METHOD
-.B QRcode.toSvg(border?: int) \-> str
+.B QrSegment.char_count_bits(version: int) \-> int
 .PP
-The code as an SVG document, one unit per module, with a light border (default 4 modules).
-.SH CLASS
-.B QRgen.Segment
-.PP
-A piece of data in one encoding mode. Made by SegmentNumeric, SegmentAlphanumeric, SegmentBytes, SegmentEci or Segments. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+How many bits the character count takes in a code of the version (1 to 40).
 .SH METHOD
-.B Segment.close() \-> None
-.PP
-Release the resource now. Safe to call twice.
-.SH METHOD
-.B Segment.closed() \-> bool
-.PP
-True once the resource was released.
-.SH METHOD
-.B Segment.mode() \-> str
-.PP
-"numeric", "alphanumeric", "byte", "kanji" or "eci".
-.SH METHOD
-.B Segment.numChars() \-> int
+.B QrSegment.num_chars() \-> int
 .PP
 Number of characters (bytes in byte mode).
 .SH METHOD
-.B Segment.numBits() \-> int
+.B QrSegment.num_bits() \-> int
 .PP
 Number of data bits.
+.SH METHOD
+.B QrSegment.data_bits() \-> list[int]
+.PP
+The data bits as a list of 0 and 1.
+.SH CLASS
+.B QRgen.QrCode
+.PP
+A generated QR Code. Made by QrCode.encode_text, encode_binary, encode_segments, or QrCode(version, ecc, data_codewords, mask). Fields: version (1 to 40), size (modules per side, 17 + 4 * version), ecc (the Ecc level, which may be higher than asked for), mask (0 to 7). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+.SH CONSTRUCTOR
+.B QRgen.QrCode(version: int, ecc: Ecc, data_codewords: list[int], mask: int) \-> QrCode
+.PP
+A code from raw data codewords (bytes, as many as the version and level hold) and a mask (0 to 7, or \-1 to pick the best). A low\-level door: prefer encode_segments.
+.SH CONSTANT
+.B QrCode.MIN_VERSION: int
+.PP
+Smallest version: 21 x 21 modules.
+.SH CONSTANT
+.B QrCode.MAX_VERSION: int
+.PP
+Largest version: 177 x 177 modules.
+.SH STATIC
+.B QrCode.encode_text(text: str, ecc?: Ecc) \-> QrCode
+.PP
+A QR Code of a text, in the smallest version that fits. ecc defaults to MEDIUM and is raised when that costs no extra size.
+.SH STATIC
+.B QrCode.encode_binary(data: list[int], ecc?: Ecc) \-> QrCode
+.PP
+A QR Code of bytes (ints from 0 to 255).
+.SH STATIC
+.B QrCode.encode_segments(segments: list[QrSegment], ecc?: Ecc, min_version?: int, max_version?: int, mask?: int, boost_ecc?: bool) \-> QrCode
+.PP
+A QR Code of segments, with full control: version range (1 to 40), mask (0 to 7, or \-1 to pick the best), and whether the level may be raised for free (default true).
+.SH METHOD
+.B QrCode.close() \-> None
+.PP
+Release the resource now. Safe to call twice.
+.SH METHOD
+.B QrCode.closed() \-> bool
+.PP
+True once the resource was released.
+.SH METHOD
+.B QrCode.get_module(x: int, y: int) \-> bool
+.PP
+True when the module at column x, row y is dark. Outside the code the answer is false.
+.SH METHOD
+.B QrCode.to_matrix() \-> list[list[bool]]
+.PP
+The modules as a list of rows, each a list of bool: true is dark.
+.SH METHOD
+.B QrCode.to_text(border?: int, dark?: str, light?: str) \-> str
+.PP
+The code as lines of text, one string per module (default "##" and two spaces), with a light border (default 2 modules).
+.SH METHOD
+.B QrCode.to_svg_string(border?: int, dark_color?: str, light_color?: str) \-> str
+.PP
+The code as an SVG document, one unit per module, with a light border (default 4 modules). Colors default to #000000 and #FFFFFF.

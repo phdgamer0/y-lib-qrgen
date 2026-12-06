@@ -1,4 +1,4 @@
-1 21 2 true 21 21
+1 21 true true 21 21
 true true false false true false false false
 true true true
 #######.##....#######
@@ -23,18 +23,56 @@ true true true
 #.....#.#.####...#.##
 #######....#.###....#
 
-true true true
-true false true false
-numeric 10 34 alphanumeric 4 22 byte 3 24 eci
-1 byte 0 numeric
-1 3
-5 37 3 0
-21 1 40
-QRcode is closed
-21
-QRgen.GenerateQRcode: ecc must be ECC_LEVEL_LOW, _MEDIUM, _QUARTILE or _HIGH (0 to 3), got 9
-QRgen.SegmentNumeric: String contains non-numeric characters
-QRgen.EncodeSegments: Data length = 452 bits, Max capacity = 72 bits
-QRgen.EncodeSegments: argument 1 'segments' must be list[Segment], got list
-QRgen.EncodeBinary: every element must be an int from 0 to 255
-QRgen.EncodeSegments: Invalid value
+true true true true
+true true
+true false true false true
+true 10 34 true 4 22 true 3 24 true
+1 2 4 7 10 12 14 8
+83 52 -1
+[0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0] [0, 0, 0, 0, 0, 0, 1, 1, 0, 0]
+1 true 0 true true
+true 3 true
+true 13
+1 true true
+5 37 3 true
+21 1 40 true
+40 40
+1 21
+1 true true 21 true
+0 false
+true 21
+QRgen.QrCode.encode_text: argument 2 'ecc' must be Ecc, got int
+QRgen.QrCode.encode_text: argument 2 'ecc' must be Ecc, got str
+QRgen.QrCode.encode_text: argument 1 'text' must be str, got int
+QRgen.QrCode.encode_text: the text must not contain a NUL character
+QRgen.QrCode.encode_text: Data length = 64020 bits, Max capacity = 18672 bits
+QRgen.QrSegment.make_numeric: String contains non-numeric characters
+QRgen.QrSegment.make_alphanumeric: String contains unencodable characters in alphanumeric mode
+QRgen.QrSegment.make_eci: ECI assignment value out of range
+QRgen.QrSegment.make_eci: ECI assignment value out of range
+QRgen.QrSegment.make_bytes: every element must be an int from 0 to 255
+QRgen.QrSegment.make_segments: the text must not contain a NUL character
+QRgen.QrCode.encode_segments: Data length = 452 bits, Max capacity = 72 bits
+QRgen.QrCode.encode_segments: argument 1 'segments' must be list[QrSegment], got list
+QRgen.QrCode.encode_segments: Invalid value
+QRgen.QrCode.encode_segments: Invalid value
+QRgen.QrCode.encode_segments: Invalid value
+QRgen.QrCode.encode_segments: Invalid value
+QRgen.QrCode.encode_binary: every element must be an int from 0 to 255
+QRgen.QrCode.encode_binary: argument 1 'data' must be list[int], got str
+QRgen.QrCode: Invalid argument
+QRgen.QrCode: Version value out of range
+QRgen.QrCode: Mask value out of range
+QRgen.QrCode: argument 2 'ecc' must be Ecc, got int
+QRgen.QrSegment: num_chars must not be negative
+QRgen.QrSegment: data_bits must hold only 0 and 1
+QRgen.QrSegment: argument 1 'mode' must be SegmentMode, got int
+QRgen.QrSegment.total_bits: version must be from 1 to 40, got 0
+QRgen.QrSegment.char_count_bits: version must be from 1 to 40, got 99
+QRgen.QrCode.to_text: border must be from 0 to 1000
+QRgen.QrCode.to_svg_string: border must be from 0 to 1000
+QRgen.QrCode.to_svg_string: a color is text such as #000000, red or rgb(0,0,0)
+QRgen.QrCode.get_module: argument 1 'x' must be int, got str
+QRgen.QrCode.get_module takes 2 argument(s), got 1
+QrCode is closed
+QrSegment is closed

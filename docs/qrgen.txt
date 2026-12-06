@@ -1,118 +1,138 @@
 MODULE: QRgen
-PURPOSE: QR Code generation. A code is a square of dark and light modules; error correction level and version (size) can be chosen.
+PURPOSE: QR Code generation. A code is a square of dark and light modules; the error correction level and the version (size) can be chosen.
 
 Import:
     import QRgen
     import * from QRgen
 
 ----------------------------------------------------------------------------
-FUNCTION: QRgen.IsNumeric(text: str) -> bool
-    True when the text has only the digits 0 to 9.
+ENUM: QRgen.Ecc
+    Error correction level of a QR Code: how much of the code may be damaged and still be read. Members: LOW = 0, MEDIUM = 1, QUARTILE = 2, HIGH = 3
 
 ----------------------------------------------------------------------------
-FUNCTION: QRgen.IsAlphanumeric(text: str) -> bool
-    True when the text has only 0-9, A-Z (upper case), space and $ % * + - . / :
+ENUM: QRgen.SegmentMode
+    How a QrSegment encodes its characters: NUMERIC (digits), ALPHANUMERIC (0-9 A-Z space $ % * + - . / :), BYTE (8 bits each), KANJI, or ECI (a marker that names the character set). Members: NUMERIC = 1, ALPHANUMERIC = 2, BYTE = 3, KANJI = 4, ECI = 5
 
 ----------------------------------------------------------------------------
-FUNCTION: QRgen.SegmentNumeric(digits: str) -> Segment
+CLASS: QRgen.QrSegment
+    A piece of data in one encoding mode. Made by QrSegment.make_numeric, make_alphanumeric, make_bytes, make_eci, make_segments, or by QrSegment(mode, num_chars, data_bits) from bits you made yourself. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: QRgen.QrSegment(mode: SegmentMode, num_chars: int, data_bits: list[int]) -> QrSegment
+    A segment from raw bits: data_bits is a list of 0 and 1. num_chars is the number of characters the bits stand for (bytes in BYTE mode).
+
+
+STATIC: QrSegment.make_numeric(digits: str) -> QrSegment
     A segment of decimal digits (3.3 bits per digit).
 
-----------------------------------------------------------------------------
-FUNCTION: QRgen.SegmentAlphanumeric(text: str) -> Segment
-    A segment of alphanumeric text (5.5 bits per character); see IsAlphanumeric.
 
-----------------------------------------------------------------------------
-FUNCTION: QRgen.SegmentBytes(data: list[int]) -> Segment
+STATIC: QrSegment.make_alphanumeric(text: str) -> QrSegment
+    A segment of alphanumeric text (5.5 bits per character); see is_alphanumeric.
+
+
+STATIC: QrSegment.make_bytes(data: list[int]) -> QrSegment
     A segment of bytes (ints from 0 to 255).
 
-----------------------------------------------------------------------------
-FUNCTION: QRgen.SegmentEci(value: int) -> Segment
+
+STATIC: QrSegment.make_eci(value: int) -> QrSegment
     An Extended Channel Interpretation marker (0 to 999999), for example 26 for UTF-8.
 
-----------------------------------------------------------------------------
-FUNCTION: QRgen.Segments(text: str) -> list[Segment]
-    The text as a list of segments in the most compact single mode (numeric, alphanumeric, or UTF-8 bytes).
 
-----------------------------------------------------------------------------
-FUNCTION: QRgen.GenerateQRcode(text: str, ecc?: int) -> QRcode
-    A QR Code of a text, in the smallest version that fits. The level may be raised when it costs no extra size.
-
-----------------------------------------------------------------------------
-FUNCTION: QRgen.EncodeBinary(data: list[int], ecc?: int) -> QRcode
-    A QR Code of bytes (ints from 0 to 255).
-
-----------------------------------------------------------------------------
-FUNCTION: QRgen.EncodeSegments(segments: list[Segment], ecc?: int, minVersion?: int, maxVersion?: int, mask?: int, boostEcc?: bool) -> QRcode
-    A QR Code of segments, with full control: version range (1 to 40), mask (0 to 7, or -1 to pick the best), and whether the level may be raised for free (default true).
-
-----------------------------------------------------------------------------
-VALUE: QRgen.ECC_LEVEL_LOW: int
-    Error correction: about 7% of the code may be damaged.
-
-----------------------------------------------------------------------------
-VALUE: QRgen.ECC_LEVEL_MEDIUM: int
-    Error correction: about 15%. The default.
-
-----------------------------------------------------------------------------
-VALUE: QRgen.ECC_LEVEL_QUARTILE: int
-    Error correction: about 25%.
-
-----------------------------------------------------------------------------
-VALUE: QRgen.ECC_LEVEL_HIGH: int
-    Error correction: about 30%.
-
-----------------------------------------------------------------------------
-VALUE: QRgen.MIN_VERSION: int
-    Smallest version: 21 x 21 modules.
-
-----------------------------------------------------------------------------
-VALUE: QRgen.MAX_VERSION: int
-    Largest version: 177 x 177 modules.
-
-----------------------------------------------------------------------------
-CLASS: QRgen.QRcode
-    A generated QR Code. Fields: Version (1 to 40), Size (modules per side), CorrectionLevel, Mask (0 to 7), BoolArray (tuple of columns: BoolArray[x][y] is true for a dark module). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+STATIC: QrSegment.make_segments(text: str) -> list[QrSegment]
+    The text as a list of segments in the most compact single mode (numeric, alphanumeric, or UTF-8 bytes). Empty text gives an empty list.
 
 
-METHOD: QRcode.close() -> None
+STATIC: QrSegment.is_numeric(text: str) -> bool
+    True when the text has only the digits 0 to 9.
+
+
+STATIC: QrSegment.is_alphanumeric(text: str) -> bool
+    True when the text has only 0-9, A-Z (upper case), space and $ % * + - . / :
+
+
+STATIC: QrSegment.total_bits(segments: list[QrSegment], version: int) -> int
+    The number of bits the segments take in a code of the version (1 to 40), headers included; -1 when they do not fit (a character count too big for the version).
+
+
+METHOD: QrSegment.close() -> None
     Release the resource now. Safe to call twice.
 
 
-METHOD: QRcode.closed() -> bool
+METHOD: QrSegment.closed() -> bool
     True once the resource was released.
 
 
-METHOD: QRcode.module(x: int, y: int) -> bool
-    True when the module at column x, row y is dark. Outside the code the answer is false.
+METHOD: QrSegment.mode() -> SegmentMode
+    The encoding mode, a member of SegmentMode.
 
 
-METHOD: QRcode.toText(border?: int, dark?: str, light?: str) -> str
-    The code as lines of text, one string per module (default "##" and two spaces), with a light border (default 2 modules).
+METHOD: QrSegment.mode_bits() -> int
+    The 4-bit indicator that starts the segment in the code.
 
 
-METHOD: QRcode.toSvg(border?: int) -> str
-    The code as an SVG document, one unit per module, with a light border (default 4 modules).
-
-----------------------------------------------------------------------------
-CLASS: QRgen.Segment
-    A piece of data in one encoding mode. Made by SegmentNumeric, SegmentAlphanumeric, SegmentBytes, SegmentEci or Segments. Owns a resource: released by close(), by `delete`, or when the last reference dies.
+METHOD: QrSegment.char_count_bits(version: int) -> int
+    How many bits the character count takes in a code of the version (1 to 40).
 
 
-METHOD: Segment.close() -> None
-    Release the resource now. Safe to call twice.
-
-
-METHOD: Segment.closed() -> bool
-    True once the resource was released.
-
-
-METHOD: Segment.mode() -> str
-    "numeric", "alphanumeric", "byte", "kanji" or "eci".
-
-
-METHOD: Segment.numChars() -> int
+METHOD: QrSegment.num_chars() -> int
     Number of characters (bytes in byte mode).
 
 
-METHOD: Segment.numBits() -> int
+METHOD: QrSegment.num_bits() -> int
     Number of data bits.
+
+
+METHOD: QrSegment.data_bits() -> list[int]
+    The data bits as a list of 0 and 1.
+
+----------------------------------------------------------------------------
+CLASS: QRgen.QrCode
+    A generated QR Code. Made by QrCode.encode_text, encode_binary, encode_segments, or QrCode(version, ecc, data_codewords, mask). Fields: version (1 to 40), size (modules per side, 17 + 4 * version), ecc (the Ecc level, which may be higher than asked for), mask (0 to 7). Owns a resource: released by close(), by `delete`, or when the last reference dies.
+
+
+CONSTRUCTOR: QRgen.QrCode(version: int, ecc: Ecc, data_codewords: list[int], mask: int) -> QrCode
+    A code from raw data codewords (bytes, as many as the version and level hold) and a mask (0 to 7, or -1 to pick the best). A low-level door: prefer encode_segments.
+
+
+CONSTANT: QrCode.MIN_VERSION: int
+    Smallest version: 21 x 21 modules.
+
+
+CONSTANT: QrCode.MAX_VERSION: int
+    Largest version: 177 x 177 modules.
+
+
+STATIC: QrCode.encode_text(text: str, ecc?: Ecc) -> QrCode
+    A QR Code of a text, in the smallest version that fits. ecc defaults to MEDIUM and is raised when that costs no extra size.
+
+
+STATIC: QrCode.encode_binary(data: list[int], ecc?: Ecc) -> QrCode
+    A QR Code of bytes (ints from 0 to 255).
+
+
+STATIC: QrCode.encode_segments(segments: list[QrSegment], ecc?: Ecc, min_version?: int, max_version?: int, mask?: int, boost_ecc?: bool) -> QrCode
+    A QR Code of segments, with full control: version range (1 to 40), mask (0 to 7, or -1 to pick the best), and whether the level may be raised for free (default true).
+
+
+METHOD: QrCode.close() -> None
+    Release the resource now. Safe to call twice.
+
+
+METHOD: QrCode.closed() -> bool
+    True once the resource was released.
+
+
+METHOD: QrCode.get_module(x: int, y: int) -> bool
+    True when the module at column x, row y is dark. Outside the code the answer is false.
+
+
+METHOD: QrCode.to_matrix() -> list[list[bool]]
+    The modules as a list of rows, each a list of bool: true is dark.
+
+
+METHOD: QrCode.to_text(border?: int, dark?: str, light?: str) -> str
+    The code as lines of text, one string per module (default "##" and two spaces), with a light border (default 2 modules).
+
+
+METHOD: QrCode.to_svg_string(border?: int, dark_color?: str, light_color?: str) -> str
+    The code as an SVG document, one unit per module, with a light border (default 4 modules). Colors default to #000000 and #FFFFFF.
