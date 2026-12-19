@@ -1,0 +1,9 @@
+{
+  "name": "QRgen",
+  "description": "QR code generation.",
+  "version": "0.1.0",
+  "kind": "cpp",
+  "entry": "liby-qrgen.so",
+  "abi": 1,
+  "dependencies": {}
+}
