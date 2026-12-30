@@ -72,6 +72,10 @@ You can view the documentation using:
 man -l docs/qrgen.man
 ```
 
+## Code of other projects
+
+The library contains the QR Code generator library by Project Nayuki on every system. The copy is `qrcodegen.hpp` and `qrcodegen.cpp`. MIT licence: the text is in the header of `qrcodegen.hpp`; see also [the project page](https://www.nayuki.io/page/qr-code-generator-library).
+
 ## License
 
 This project is licensed under the same license as the **y--** programming language. See the [LICENSE](LICENSE) file for details.
