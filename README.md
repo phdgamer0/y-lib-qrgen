@@ -40,6 +40,7 @@ define function main(): {
     let S = QRgen.QrSegment
     let segs = [S.make_numeric("0123456789"), S.make_alphanumeric("AB:1")]
     let fixed = QRgen.QrCode.encode_segments(segs, QRgen.Ecc.LOW, 5, 10, 3, false)
+    ~ or by name: QRgen.QrCode.encode_segments(segs, %min_version = 5, %max_version = 10, %mask = 3, %boost_ecc = false)
     println(fixed.version, fixed.mask)
 }
 ```

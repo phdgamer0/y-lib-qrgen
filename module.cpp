@@ -113,6 +113,7 @@ extern "C" void YlangLoadModule(std::shared_ptr<Env> env, const std::vector<std:
 	// ---- QrCode
 	Class &Q = m.cls("QrCode", "A generated QR Code. Made by QrCode.encode_text, encode_binary, encode_segments, or QrCode(version, ecc, data_codewords, mask). Fields: version (1 to 40), size (modules per side, 17 + 4 * version), ecc (the Ecc level, which may be higher than asked for), mask (0 to 7).");
 	Q.resource([](void *p) { delete static_cast<QrCode *>(p); });
+	Q.property("version", "int", "The version, 1 to 40.", true).property("size", "int", "Modules per side: 17 + 4 * version.", true).property("ecc", "Ecc", "The error correction level; it may be higher than asked for.", true).property("mask", "int", "The mask pattern, 0 to 7.", true);
 	Class *qp = &Q;
 	auto describe = [](const Value &v, const QrCode &qr) {
 		auto *inst = static_cast<InstanceObject *>(v.ref.get());

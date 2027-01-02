@@ -1,0 +1,13 @@
+#mode=strict
+~ full types: fields of a code, optional parameters by name, a list of segments
+import QRgen
+define function main() -> None: {
+   let const segs: list[QRgen.QrSegment] = QRgen.QrSegment.make_segments("HELLO 123")
+   let const q := QRgen.QrCode.encode_segments(segs, %min_version = 2, %boost_ecc = false)
+   let const v: int = q.version
+   let const size: int = q.size
+   println(v >= 2, size === 17 + 4 * v, q.mask >= 0, q.ecc === QRgen.Ecc.MEDIUM)
+   let const rows: list[list[bool]] = q.to_matrix()
+   println(length(rows) === size, length(q.to_text(%border = 0, %light = ".")) > 0)
+   println(length(q.to_svg_string(%dark_color = "#112233")) > 0)
+}
